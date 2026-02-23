@@ -1,0 +1,19 @@
+Tables:
+admin_users, sqlite_sequence, registers, templates_old, template_slots, template_versions, templates
+
+Templates columns:
+  id | NOT NULL: 0
+  name | NOT NULL: 1
+  filename | NOT NULL: 0
+  bg_color | NOT NULL: 0
+  is_active | NOT NULL: 1
+  created_at | NOT NULL: 0
+
+Templates_old columns:
+  id | NOT NULL: 0
+  name | NOT NULL: 1
+  filename | NOT NULL: 1
+  thumbnail | NOT NULL: 0
+  is_active | NOT NULL: 0
+  created_at | NOT NULL: 0
+  bg_color | NOT NULL: 0

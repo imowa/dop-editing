@@ -1,0 +1,44 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Database & Data files
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Debug & test scripts that should not be public
+backend/check.js
+backend/debug-missing.js
+backend/final_check.js
+backend/find_bad_template.js
+backend/seed-customer-session.js
+backend/db/seed-test-data.js
+backend/test-deps.js
+backend/test-e2e-all.js
+backend/test_db.js
+backend/verify_db.js

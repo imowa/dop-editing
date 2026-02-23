@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - /DATA/AppData/dop-editing/data:/data
+    environment:
+      - DATA_PATH=/data
+      - SESSION_SECRET=replace-with-a-long-random-string
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=admin123
+      - CORS_ORIGIN=http://YOUR_CASAOS_IP:8080
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped

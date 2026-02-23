@@ -1,0 +1,86 @@
+﻿[dotenv@17.3.1] injecting env (3) from .env -- tip: ΓÜÖ∩╕Å  override existing env vars with { override: true }
+[config] DATA_PATH: ./data
+--- dir photos ---
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771760665248-859392060.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337634-434767313.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337696-953403631.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337746-480878338.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337788-764580047.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337811-521790891.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337849-911823831.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\1771777337888-923732341.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337634-434767313.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337696-953403631.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337746-480878338.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337788-764580047.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337811-521790891.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337849-911823831.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\originals\1771777337888-923732341.jpg
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337634-434767313_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337696-953403631_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337746-480878338_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337788-764580047_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337811-521790891_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337849-911823831_thumb.webp
+C:\Users\lenov\Downloads\dop-editing\backend\data\photos\thumbs\1771777337888-923732341_thumb.webp
+--- db check ---
+[
+  {
+    "id": 2,
+    "filename": "1771777337634-434767313.jpg",
+    "thumb_filename": "1771777337634-434767313_thumb.webp",
+    "original_filename": "1771777337634-434767313.jpg"
+  },
+  {
+    "id": 3,
+    "filename": "1771777337696-953403631.jpg",
+    "thumb_filename": "1771777337696-953403631_thumb.webp",
+    "original_filename": "1771777337696-953403631.jpg"
+  },
+  {
+    "id": 4,
+    "filename": "1771777337746-480878338.jpg",
+    "thumb_filename": "1771777337746-480878338_thumb.webp",
+    "original_filename": "1771777337746-480878338.jpg"
+  },
+  {
+    "id": 5,
+    "filename": "1771777337788-764580047.jpg",
+    "thumb_filename": "1771777337788-764580047_thumb.webp",
+    "original_filename": "1771777337788-764580047.jpg"
+  },
+  {
+    "id": 6,
+    "filename": "1771777337811-521790891.jpg",
+    "thumb_filename": "1771777337811-521790891_thumb.webp",
+    "original_filename": "1771777337811-521790891.jpg"
+  },
+  {
+    "id": 7,
+    "filename": "1771777337849-911823831.jpg",
+    "thumb_filename": "1771777337849-911823831_thumb.webp",
+    "original_filename": "1771777337849-911823831.jpg"
+  },
+  {
+    "id": 8,
+    "filename": "1771777337888-923732341.jpg",
+    "thumb_filename": "1771777337888-923732341_thumb.webp",
+    "original_filename": "1771777337888-923732341.jpg"
+  }
+]
+--- data path check ---
+DATA_PATH: ./data
+photos dir: data\photos
+exists: true
+contents: [
+  '1771760665248-859392060.jpg',
+  '1771777337634-434767313.webp',
+  '1771777337696-953403631.webp',
+  '1771777337746-480878338.webp',
+  '1771777337788-764580047.webp',
+  '1771777337811-521790891.webp',
+  '1771777337849-911823831.webp',
+  '1771777337888-923732341.webp',
+  'originals',
+  'thumbs'
+]
