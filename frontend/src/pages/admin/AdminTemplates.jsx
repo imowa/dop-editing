@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { list, create, remove } from '../../api/templates';
 import useAdminAuth from '../../hooks/useAdminAuth';
 import Spinner from '../../components/common/Spinner';
-import { Plus, Settings, Trash2, X, Check, Upload } from 'lucide-react';
+import { Plus, Settings, Trash2, X, Upload, Layout, Image as ImageIcon } from 'lucide-react';
 
 const AdminTemplates = () => {
     useAdminAuth();
@@ -28,11 +28,6 @@ const AdminTemplates = () => {
     };
 
     const handleCreate = async () => {
-        console.log('handleCreate called');
-        console.log('name:', name);
-        console.log('file:', file);
-        console.log('file type:', file?.type);
-
         if (!name.trim()) {
             setError('Template name is required.');
             return;
@@ -50,11 +45,6 @@ const AdminTemplates = () => {
             fd.append('bg_color', bgColor);
             fd.append('file', file);
 
-            console.log('FormData entries:');
-            for (let [k, v] of fd.entries()) {
-                console.log(' ', k, '=', v instanceof File ? `File(${v.name})` : v);
-            }
-
             await create(fd);
             setShowForm(false);
             setName('');
@@ -70,46 +60,64 @@ const AdminTemplates = () => {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Delete this template? Existing customer sessions are not affected.')) return;
+        if (!window.confirm('Delete this template? Existing customer sessions are not affected.')) return;
         await remove(id);
         fetchTemplates();
     };
 
     return (
-        <div className="min-h-screen bg-[#09090f] page-enter">
-            {/* Top bar */}
-            <div className="h-14 glass-strong border-b border-white/[0.06] flex items-center justify-between px-6 sticky top-0 z-20">
-                <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/admin')} className="text-gray-500 hover:text-white text-sm transition-colors hover:-translate-x-0.5 transform duration-150">← Dashboard</button>
-                    <span className="text-gray-600">/</span>
-                    <span className="text-white font-semibold text-sm">Templates</span>
+        <div className="min-h-screen bg-surface-base flex flex-col relative overflow-hidden page-enter">
+            {/* Ambient Background */}
+            <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+            
+            {/* Top Bar Dock */}
+            <div className="w-full flex justify-center pt-6 px-4 md:px-8 shrink-0 relative z-40">
+                <div className="glass-strong rounded-full px-6 py-3 flex items-center justify-between w-full max-w-7xl shadow-card backdrop-blur-3xl border border-white/10">
+                    <div className="flex items-center gap-3">
+                        <button 
+                            onClick={() => navigate('/admin')} 
+                            className="text-text-muted hover:text-white text-sm font-medium transition-colors hover:-translate-x-1 duration-200"
+                        >
+                            &larr; Dashboard
+                        </button>
+                        <span className="text-white/20">/</span>
+                        <span className="text-white font-bold text-sm tracking-wide uppercase">Templates</span>
+                    </div>
+                    <button onClick={() => setShowForm(!showForm)}
+                        className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full shadow-glow-sm hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 ease-spring flex items-center gap-2 active:scale-95">
+                        {showForm ? <><X size={16} /> Cancel</> : <><Plus size={16} /> New Template</>}
+                    </button>
                 </div>
-                <button onClick={() => setShowForm(!showForm)}
-                    className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-glow-sm hover:shadow-glow transition-all duration-200 flex items-center gap-1.5 active:scale-95">
-                    {showForm ? <><X size={14} /> Cancel</> : <><Plus size={14} /> New Template</>}
-                </button>
             </div>
 
-            <div className="p-6 max-w-6xl mx-auto">
+            <div className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 relative z-10 flex flex-col gap-6">
+                
+                {/* Error Tag */}
                 {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-xl mb-4 flex items-center gap-2">
-                        <X size={16} /> {error}
+                    <div className="animate-fade-in-up bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium px-4 py-3 rounded-2xl flex items-center gap-3 shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+                        <X size={16} className="shrink-0" /> {error}
                     </div>
                 )}
 
-                {/* New template form */}
-                {showForm && (
-                    <div className="glass border border-white/[0.06] rounded-2xl p-5 mb-6 shadow-card overflow-hidden">
-                        <h3 className="text-white font-semibold mb-4 text-sm">Create New Template</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">Template Name *</label>
+                {/* Form Module */}
+                <div className={`overflow-hidden transition-all duration-500 ease-spring ${showForm ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <div className="glass-ultra rounded-[2rem] p-8 border border-white/10 shadow-card">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center border border-blue-500/30">
+                                <Plus size={16} className="text-blue-400" />
+                            </div>
+                            <h3 className="text-xl font-bold text-white tracking-tight">Create New Template</h3>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">Template Name</label>
                                 <input value={name} onChange={e => setName(e.target.value)}
                                     placeholder="e.g. Wedding Frame"
-                                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-sm outline-none focus:border-violet-500/60 focus:bg-violet-500/5 focus:ring-2 focus:ring-violet-500/20 transition-all duration-200" />
+                                    className="w-full bg-surface-elevated/50 border border-white/10 text-white rounded-2xl px-5 py-3 outline-none focus:border-blue-500/50 focus:bg-blue-500/5 focus:ring-4 focus:ring-blue-500/10 transition-all duration-300" />
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">PNG Overlay File *</label>
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">PNG Overlay File</label>
                                 <input
                                     type="file"
                                     accept="image/png,image/PNG"
@@ -117,103 +125,101 @@ const AdminTemplates = () => {
                                     id="template-file-input"
                                     onChange={(e) => {
                                         const selected = e.target.files?.[0];
-                                        if (selected) {
-                                            setFile(selected);
-                                            console.log('File selected:', selected.name, selected.size);
-                                        }
+                                        if (selected) { setFile(selected); }
                                     }}
                                 />
                                 <label
                                     htmlFor="template-file-input"
-                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl cursor-pointer
-                                               bg-white/5 border border-white/10 hover:border-violet-500/40
-                                               text-gray-400 hover:text-white text-sm transition-all duration-200"
+                                    className="w-full bg-surface-elevated/50 border border-white/10 hover:border-blue-500/50 hover:bg-blue-500/5 text-text-muted hover:text-white rounded-2xl px-5 py-3 cursor-pointer transition-all duration-300 flex items-center gap-3 truncate"
                                 >
-                                    <Upload size={14} />
-                                    {file ? file.name : 'Choose PNG file'}
+                                    <Upload size={16} className="shrink-0" />
+                                    <span className="truncate font-medium">{file ? file.name : 'Choose PNG file'}</span>
                                 </label>
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">Background Color</label>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/10 p-0.5">
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">Background Color</label>
+                                <div className="flex items-center gap-4 bg-surface-elevated/50 border border-white/10 rounded-2xl p-2 pr-5">
+                                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-inner border border-white/5 cursor-pointer hover:scale-105 transition-transform shrink-0">
                                         <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}
-                                            className="w-full h-full rounded-lg cursor-pointer bg-transparent" />
+                                            className="w-[150%] h-[150%] -ml-[25%] -mt-[25%] cursor-pointer" />
                                     </div>
-                                    <span className="text-gray-400 text-sm font-mono">{bgColor}</span>
+                                    <span className="text-white font-mono tracking-wider font-medium">{bgColor.toUpperCase()}</span>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex justify-end pr-2">
                             <button onClick={handleCreate} disabled={uploading}
-                                className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-glow-sm hover:shadow-glow transition-all duration-200 active:scale-95 disabled:opacity-50 flex items-center gap-2">
-                                {uploading ? <Spinner size="sm" /> : <Plus size={14} />}
-                                {uploading ? 'Uploading...' : 'Create Template'}
-                            </button>
-                            <button onClick={() => {
-                                setShowForm(false);
-                                setName('');
-                                setFile(null);
-                                setBgColor('#ffffff');
-                                setError('');
-                            }}
-                                className="glass-strong border border-white/10 hover:border-white/20 hover:bg-white/5 text-gray-300 text-sm px-5 py-2.5 rounded-xl transition-all duration-200">
-                                Cancel
+                                className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-8 py-3 rounded-full shadow-glow-sm hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 ease-spring active:scale-95 disabled:opacity-50 flex items-center gap-2">
+                                {uploading ? <Spinner size="sm" /> : <Plus size={16} />}
+                                {uploading ? 'Processing File...' : 'Create Template'}
                             </button>
                         </div>
                     </div>
-                )}
+                </div>
 
-                {/* Template grid */}
+                {/* Templates Grid Area */}
                 {loading ? (
-                    <div className="flex items-center justify-center h-64"><Spinner size="lg" /></div>
+                    <div className="flex items-center justify-center p-20 glass-ultra rounded-[2rem]">
+                        <Spinner size="lg" />
+                    </div>
                 ) : templates.length === 0 ? (
-                    <div className="text-center text-gray-500 py-20 glass rounded-2xl border border-white/[0.06]">
-                        <p className="text-lg text-white">No templates yet.</p>
-                        <p className="text-sm mt-1">Click "+ New Template" to upload your first PNG overlay.</p>
+                    <div className="glass-ultra rounded-[2rem] p-16 border border-white/10 text-center animate-fade-in-up">
+                        <div className="w-20 h-20 bg-surface-elevated rounded-3xl flex items-center justify-center mx-auto mb-6 border border-white/5 shadow-inner">
+                            <Layout size={32} className="text-text-muted opacity-50" />
+                        </div>
+                        <h2 className="text-2xl font-bold text-white mb-2">No Templates Configured</h2>
+                        <p className="text-text-muted max-w-sm mx-auto">Click "New Template" in the top bar to upload your first PNG overlay.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                        {templates.map(t => (
-                            <div key={t.id} className="glass rounded-2xl border border-white/[0.06] overflow-hidden hover:border-violet-500/30 transition-all duration-300 group shadow-lg hover:shadow-glow-sm flex flex-col">
-                                {/* Preview */}
-                                <div className="aspect-[3/4] relative overflow-hidden"
-                                    style={{ background: t.bg_color || '#0f0f1a' }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 animate-fade-in-up">
+                        {templates.map((t, idx) => (
+                            <div key={t.id} 
+                                className="glass-ultra rounded-3xl border border-white/10 overflow-hidden hover:border-blue-500/40 transition-all duration-500 ease-spring group hover:shadow-[0_15px_30px_-10px_rgba(59,130,246,0.2)] hover:-translate-y-1 flex flex-col"
+                                style={{ animationDelay: `${idx * 0.05}s` }}>
+                                
+                                {/* Preview Window */}
+                                <div className="aspect-[3/4] relative overflow-hidden flex items-center justify-center border-b border-white/5"
+                                    style={{ background: t.bg_color || '#09090f' }}>
+                                    
+                                    {/* Checkerboard pattern for pure transparency visibility if bg matches */}
+                                    <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+                                         style={{ backgroundImage: 'linear-gradient(45deg, #fff 25%, transparent 25%), linear-gradient(-45deg, #fff 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #fff 75%), linear-gradient(-45deg, transparent 75%, #fff 75%)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px' }} />
+                                    
                                     {t.filename ? (
                                         <img src={`/uploads/templates/${t.filename}`} alt={t.name}
-                                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+                                            className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700 ease-spring" />
                                     ) : (
-                                        <div className="flex items-center justify-center h-full text-gray-600 text-sm">No PNG</div>
+                                        <div className="flex flex-col items-center justify-center gap-2 text-text-muted">
+                                            <ImageIcon size={24} className="opacity-50" />
+                                            <span className="text-xs font-medium uppercase tracking-widest">No Graphic</span>
+                                        </div>
                                     )}
-                                    {/* Version badge */}
-                                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur text-violet-400 text-[10px] sm:text-xs px-2 py-0.5 rounded-full border border-violet-500/30">
-                                        v{t.version_number || 1}
+                                    
+                                    {/* Glass Version Badge */}
+                                    <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md text-blue-400 font-bold tracking-wider text-[10px] px-3 py-1 rounded-full border border-white/10 shadow-lg">
+                                        V {t.version_number || 1}
                                     </div>
                                 </div>
 
-                                {/* Info */}
-                                <div className="p-4 flex flex-col flex-1">
-                                    <p className="text-white text-sm font-medium truncate mb-1">{t.name}</p>
-                                    <p className="text-gray-500 text-xs mb-4">
-                                        {t.slot_count || 0} slot{t.slot_count !== 1 ? 's' : ''} defined
-                                    </p>
+                                {/* Card Details */}
+                                <div className="p-5 flex flex-col flex-1 bg-gradient-to-b from-transparent to-surface-base/80">
+                                    <div className="mb-4">
+                                        <h4 className="text-white font-bold text-lg truncate mb-1 group-hover:text-blue-400 transition-colors">{t.name}</h4>
+                                        <p className="text-text-muted text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                                            <span className={`w-2 h-2 rounded-full ${t.slot_count > 0 ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                                            {t.slot_count || 0} placement slot{t.slot_count !== 1 ? 's' : ''}
+                                        </p>
+                                    </div>
 
-                                    {/* Action buttons row */}
-                                    <div className="flex gap-1.5 mt-auto">
+                                    {/* Action row */}
+                                    <div className="flex gap-2 mt-auto">
                                         <button onClick={() => navigate(`/admin/templates/${t.id}/versions`)}
-                                            className="flex-1 flex items-center justify-center gap-1.5
-                                                   bg-violet-600/20 hover:bg-violet-600/40
-                                                   border border-violet-500/30 hover:border-violet-500/60
-                                                   text-violet-400 text-xs font-medium py-2 rounded-xl
-                                                   transition-all duration-200 active:scale-95">
-                                            <Settings size={12} />
-                                            Manage
+                                            className="flex-1 flex items-center justify-center gap-2 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 hover:border-blue-500/40 text-blue-400 font-bold text-sm py-2.5 rounded-xl transition-all duration-300 active:scale-95">
+                                            <Settings size={14} /> Configure
                                         </button>
                                         <button onClick={() => handleDelete(t.id)}
-                                            className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20
-                                                   border border-red-500/20 hover:border-red-500/40
-                                                   text-red-500 hover:text-red-400 transition-all active:scale-95">
-                                            <Trash2 size={14} />
+                                            className="w-auto px-4 flex items-center justify-center bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-500 hover:text-red-400 rounded-xl transition-all active:scale-95 group/del">
+                                            <Trash2 size={16} className="group-hover/del:scale-110 transition-transform" />
                                         </button>
                                     </div>
                                 </div>

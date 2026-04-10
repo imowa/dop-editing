@@ -6,13 +6,13 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - /DATA/AppData/dop-editing/data:/data
+      - ./data:/data
     environment:
       - DATA_PATH=/data
       - SESSION_SECRET=replace-with-a-long-random-string
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=admin123
-      - CORS_ORIGIN=http://YOUR_CASAOS_IP:8080
+      - CORS_ORIGIN=http://YOUR_UBUNTU_IP:8080
     restart: unless-stopped
 
   frontend:

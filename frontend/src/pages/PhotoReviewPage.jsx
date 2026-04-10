@@ -24,7 +24,6 @@ const PhotoReviewPage = () => {
     const [saving, setSaving] = useState(false);
 
     const registerId = customerId;
-    const registerLabel = registerNumber || customerId || 'Unknown';
 
     useEffect(() => {
         if (!customerId) navigate('/');
@@ -101,7 +100,6 @@ const PhotoReviewPage = () => {
     const commitAndProceed = async () => {
         setSaving(true);
         try {
-            // Parallelize deletions for speed since we can wait for all
             await Promise.all(deletedList.map(photo => removePhoto(photo.id)));
             navigate('/templates');
         } catch { setError('Failed to delete some photos. Please try again.'); }
@@ -118,320 +116,212 @@ const PhotoReviewPage = () => {
         finally { setSaving(false); }
     };
 
-    const allDeleted = photos.length === 0 && deletedList.length > 0;
+    const allDeleted = !loading && photos.length === 0 && deletedList.length > 0;
     const previewIdx = photos.findIndex(p => p.id === preview?.id);
 
-    // ── RENDER ──────────────────────────────────────────────────────────────
     return (
-        <div className="h-screen bg-[#09090f] flex flex-col overflow-hidden page-enter">
+        <div className="min-h-screen bg-surface-base text-text-primary page-enter overflow-hidden flex flex-col relative">
+            
+            {/* Ambient Background Focus */}
+            <div className="absolute top-0 left-0 w-full h-[60vh] bg-gradient-to-b from-accent/5 to-transparent pointer-events-none" />
 
-            {/* ── TOP BAR ── */}
-            <div className="glass-strong border-b border-white/[0.06] shrink-0 z-10">
-                <div className="h-14 flex items-center justify-between px-4 md:px-6">
-
-                    {/* Left — logo + register */}
+            {/* Floating Top Navigation */}
+            <div className="w-full flex justify-center pt-6 px-4 shrink-0 relative z-40">
+                <div className="glass-strong rounded-full px-5 py-3 flex items-center justify-between w-full max-w-5xl shadow-card transition-all lg:hover:shadow-glow-sm">
+                    {/* Progress Pill / Title */}
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600
-                            flex items-center justify-center text-white text-xs font-bold shrink-0">
-                            PS
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 border border-accent/30 text-accent-glow text-xs font-bold tracking-widest uppercase">
+                            Step 1
                         </div>
-                        <div className="hidden sm:block">
-                            <p className="text-white font-semibold text-sm leading-tight">Review Photos</p>
-                            <p className="text-gray-500 text-xs font-mono">{registerLabel}</p>
-                        </div>
-                        <div className="sm:hidden">
-                            <p className="text-white font-semibold text-sm">
-                                {photos.length} photo{photos.length !== 1 ? 's' : ''}
-                            </p>
-                        </div>
+                        <h1 className="font-semibold text-white tracking-tight hidden sm:block">Review Photos</h1>
                     </div>
 
-                    {/* Right — undo/redo + desktop actions */}
-                    <div className="flex items-center gap-1.5">
-
-                        {/* Undo — labeled on desktop */}
-                        <button onClick={handleUndo} disabled={undoStack.length === 0}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl
-                         text-gray-400 hover:text-white hover:bg-white/10
-                         disabled:opacity-25 transition-all active:scale-95
-                         border border-transparent hover:border-white/10
-                         text-sm font-medium">
-                            <Undo2 size={15} />
-                            <span className="hidden sm:inline">Undo</span>
-                            {undoStack.length > 0 && (
-                                <span className="hidden sm:inline text-xs text-gray-600">
-                                    ({undoStack.length})
-                                </span>
-                            )}
-                        </button>
-
-                        {/* Redo */}
-                        <button onClick={handleRedo} disabled={redoStack.length === 0}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl
-                         text-gray-400 hover:text-white hover:bg-white/10
-                         disabled:opacity-25 transition-all active:scale-95
-                         border border-transparent hover:border-white/10
-                         text-sm font-medium">
-                            <Redo2 size={15} />
-                            <span className="hidden sm:inline">Redo</span>
-                        </button>
-
-                        <div className="w-px h-5 bg-white/10 mx-1 hidden sm:block" />
-
-                        {/* Done — desktop only */}
-                        <button onClick={handleDoneNoTemplate} disabled={saving}
-                            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl
-                         border border-white/10 hover:border-white/20
-                         text-gray-400 hover:text-white text-sm transition-all
-                         active:scale-95 disabled:opacity-50">
-                            <LogOut size={15} />
-                            Done
-                        </button>
-
-                        {/* Next — desktop */}
-                        <button onClick={handleNext} disabled={saving}
-                            className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl
-                         bg-gradient-to-r from-violet-600 to-indigo-600
-                         hover:from-violet-500 hover:to-indigo-500
-                         text-white text-sm font-semibold shadow-glow-sm
-                         hover:shadow-glow transition-all active:scale-95
-                         disabled:opacity-50">
-                            {saving ? <Spinner size="sm" /> : <ArrowRight size={15} />}
-                            Next
-                        </button>
-                    </div>
-                </div>
-
-                {/* Stats strip — single clean line */}
-                <div className="px-4 md:px-6 pb-2.5 flex items-center gap-3 flex-wrap">
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <Images size={12} className="text-violet-400" />
-                        <span>
-                            <span className="text-white font-medium">{photos.length}</span>
-                            {' '}photo{photos.length !== 1 ? 's' : ''}
-                            {deletedList.length > 0 && (
-                                <span className="text-red-400 ml-1">
-                                    · {deletedList.length} staged for deletion
-                                </span>
-                            )}
-                        </span>
-                    </div>
-
-                    {allDeleted && (
-                        <div className="flex items-center gap-1.5 text-amber-400 text-xs
-                            bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
-                            <AlertTriangle size={11} />
-                            All photos will be permanently deleted
+                    {/* Undo/Redo & Image Count */}
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <button onClick={handleUndo} disabled={undoStack.length === 0}
+                                className="p-2 rounded-full text-text-muted hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all active:scale-95 border border-transparent hover:border-white/10">
+                                <Undo2 size={16} />
+                            </button>
+                            <button onClick={handleRedo} disabled={redoStack.length === 0}
+                                className="p-2 rounded-full text-text-muted hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all active:scale-95 border border-transparent hover:border-white/10">
+                                <Redo2 size={16} />
+                            </button>
                         </div>
-                    )}
+                        
+                        <div className="w-px h-6 bg-white/10 hidden sm:block" />
+                        
+                        <div className="hidden sm:flex items-center gap-2 text-sm text-text-muted font-medium pr-2">
+                            <Images size={16} className="text-accent-glow" />
+                            <span><span className="text-white">{photos.length}</span> / {photos.length + deletedList.length}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* ── PHOTO GRID ── */}
-            <div className="flex-1 overflow-y-auto p-3 md:p-5 pb-24 sm:pb-5">
+            {allDeleted && (
+                <div className="absolute top-24 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up">
+                    <div className="flex items-center gap-2 text-amber-400 text-sm bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-full shadow-glow-sm">
+                        <AlertTriangle size={14} />
+                        All photos will be permanently deleted
+                    </div>
+                </div>
+            )}
+
+            {/* Main Content Area */}
+            <div className="flex-1 overflow-y-auto px-4 py-8 relative z-10 w-full max-w-7xl mx-auto custom-scrollbar">
+                
                 {loading ? (
-                    <div className="flex items-center justify-center h-full">
+                    <div className="flex flex-col items-center justify-center h-full gap-4 text-text-muted animate-pulse">
                         <Spinner size="lg" />
+                        <span>Gathering photos...</span>
                     </div>
                 ) : error ? (
-                    <div className="flex items-center justify-center h-full text-red-400 text-sm">
+                    <div className="flex items-center justify-center h-full text-red-400 text-sm glass p-6 rounded-2xl">
                         {error}
                     </div>
                 ) : photos.length === 0 && deletedList.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center gap-3">
-                        <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/[0.06]
-                            flex items-center justify-center">
-                            <Images size={24} className="text-gray-700" />
+                    <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-4 animate-fade-in-up">
+                        <div className="w-24 h-24 rounded-full bg-surface-elevated flex items-center justify-center relative group">
+                            <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl group-hover:bg-accent/30 transition-all" />
+                            <Images size={32} className="text-accent-glow relative z-10" />
                         </div>
-                        <p className="text-gray-400 font-medium">No photos uploaded</p>
-                        <p className="text-gray-600 text-sm">
-                            No photos have been uploaded for this register yet.
+                        <h2 className="text-2xl font-semibold text-white tracking-tight">No photos yet</h2>
+                        <p className="text-text-muted max-w-sm">
+                            Photos uploaded to this register will magically appear here. Make sure the photographer has started uploading.
                         </p>
                     </div>
                 ) : photos.length === 0 ? (
-                    // All deleted empty state
-                    <div className="flex flex-col items-center justify-center h-full text-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20
-                            flex items-center justify-center">
-                            <Trash2 size={24} className="text-red-400" />
+                    <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-6 animate-fade-in-up">
+                        <div className="w-20 h-20 rounded-[2rem] bg-red-500/10 border border-red-500/20 flex items-center justify-center">
+                            <Trash2 size={28} className="text-red-400" />
                         </div>
                         <div>
-                            <p className="text-gray-300 font-medium mb-1">All photos removed</p>
-                            <p className="text-gray-600 text-sm">
-                                Click Undo to restore, or proceed below.
-                            </p>
+                            <h2 className="text-2xl font-semibold text-white tracking-tight">Gallery Empty</h2>
+                            <p className="text-text-muted mt-2 text-sm">You have removed all out-takes. <br />You can restore them or continue and exit.</p>
                         </div>
                         <button onClick={handleUndo}
-                            className="flex items-center gap-2 bg-violet-600/20 border border-violet-500/30
-                         text-violet-400 text-sm px-4 py-2.5 rounded-xl
-                         hover:bg-violet-600/30 transition-all active:scale-95">
-                            <Undo2 size={14} /> Restore photos
+                            className="flex items-center gap-2 bg-white/5 border border-white/10 hover:border-accent hover:bg-accent/10 hover:text-white text-text-muted text-sm px-6 py-3 rounded-xl transition-all duration-300 active:scale-95 shadow-lg">
+                            <Undo2 size={16} /> Restore Last
                         </button>
                     </div>
                 ) : (
-                    // ── The photo grid ──
-                    <div className="columns-2 sm:columns-3 lg:columns-4 gap-3 space-y-3">
-                        {photos.map((photo) => (
-                            <PhotoCard
-                                key={photo.id}
-                                photo={photo}
-                                onPreview={() => setPreview(photo)}
-                                onDelete={() => handleDelete(photo)}
-                            />
+                    <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 pb-32">
+                        {photos.map((photo, index) => (
+                            <div 
+                                key={photo.id} 
+                                className="animate-fade-in-up" 
+                                style={{ animationDelay: `${(index % 12) * 50}ms` }}
+                            >
+                                <PhotoCard
+                                    photo={photo}
+                                    onPreview={() => setPreview(photo)}
+                                    onDelete={() => handleDelete(photo)}
+                                />
+                            </div>
                         ))}
                     </div>
                 )}
             </div>
 
-            {/* ── MOBILE STICKY BOTTOM BAR ── */}
-            <div className="sm:hidden fixed bottom-0 left-0 right-0 z-20
-                      glass-strong border-t border-white/[0.06] p-3 flex gap-2">
-                <button onClick={handleDoneNoTemplate} disabled={saving}
-                    className="flex-1 flex items-center justify-center gap-2
-                     border border-white/10 hover:border-white/20
-                     text-gray-400 hover:text-white text-sm py-3 rounded-xl
-                     transition-all active:scale-95 disabled:opacity-50">
-                    <LogOut size={14} />
-                    Done
-                </button>
-                <button onClick={handleNext} disabled={saving}
-                    className="flex-[2] flex items-center justify-center gap-2
-                     bg-gradient-to-r from-violet-600 to-indigo-600
-                     hover:from-violet-500 hover:to-indigo-500
-                     text-white text-sm font-semibold py-3 rounded-xl
-                     shadow-glow-sm transition-all active:scale-95
-                     disabled:opacity-50">
-                    {saving ? <Spinner size="sm" /> : <ArrowRight size={14} />}
-                    Next → Templates
-                </button>
+            {/* Floating Action Dock (Desktop & Mobile) */}
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full px-4 max-w-sm">
+                <div className="glass-ultra rounded-2xl p-2 flex gap-2 w-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] border border-white/10 backdrop-blur-[30px] animate-fade-in-up animation-delay-300">
+                    <button onClick={handleDoneNoTemplate} disabled={saving}
+                        className="flex-1 flex items-center justify-center gap-2 text-text-muted hover:text-white bg-white/5 hover:bg-white/10 text-sm py-3 rounded-[0.8rem] transition-all active:scale-[0.98] disabled:opacity-50">
+                        <LogOut size={16} />
+                        Exit
+                    </button>
+                    <button onClick={handleNext} disabled={saving}
+                        className="flex-[2] flex items-center justify-center gap-2 bg-gradient-to-r from-accent to-indigo-500 hover:from-accent-light hover:to-indigo-400 text-white text-sm font-semibold py-3 rounded-[0.8rem] shadow-glow-sm hover:shadow-glow transition-all active:scale-[0.98] disabled:opacity-50 relative overflow-hidden group">
+                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-shimmer" />
+                        {saving ? <Spinner size="sm" /> : <ArrowRight size={16} />}
+                        Choose Template
+                    </button>
+                </div>
             </div>
 
-            {/* ── PREVIEW MODAL ── */}
+            {/* Preview Modal */}
             {preview && (
                 <div
-                    className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center"
+                    className="fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center animate-fade-in-up"
+                    style={{ animationDuration: '0.2s' }}
                     onClick={() => setPreview(null)}
                 >
-                    <div
-                        className="relative w-full max-w-2xl mx-4 flex flex-col items-center"
-                        onClick={e => e.stopPropagation()}
-                    >
-                        {/* Top controls */}
-                        <div className="flex items-center justify-between w-full mb-3 px-1">
-                            <span className="text-gray-500 text-sm">
-                                {previewIdx + 1} / {photos.length}
+                    <div className="relative w-full h-full flex flex-col p-4 sm:p-8" onClick={e => e.stopPropagation()}>
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between w-full mb-6">
+                            <span className="text-white/60 font-medium tracking-widest text-sm bg-white/10 px-3 py-1 rounded-full">
+                                {previewIdx + 1} OF {photos.length}
                             </span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-3">
                                 <a
                                     href={preview.original_url || preview.display_url || `/uploads/photos/${preview.filename}`}
                                     download
                                     onClick={e => e.stopPropagation()}
-                                    className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20
-                                             text-white text-sm px-3 py-1.5 rounded-xl transition-all
-                                             border border-white/20 active:scale-95"
+                                    className="hidden sm:flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-sm px-4 py-2 rounded-xl transition-all border border-white/10 active:scale-95"
                                 >
-                                    <Download size={13} /> Original
+                                    <Download size={14} /> Download HQ
                                 </a>
                                 <button
                                     onClick={() => handleDelete(preview)}
-                                    className="flex items-center gap-1.5 bg-red-600/20 border border-red-500/40
-                             hover:bg-red-600/40 text-red-400 text-sm px-3 py-1.5
-                             rounded-xl transition-all active:scale-95">
-                                    <Trash2 size={13} /> Delete
+                                    className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm px-4 py-2 rounded-xl transition-all border border-red-500/20 active:scale-95"
+                                >
+                                    <Trash2 size={14} /> <span className="hidden sm:inline">Delete</span>
                                 </button>
                                 <button
                                     onClick={() => setPreview(null)}
-                                    className="p-2 rounded-xl text-gray-400 hover:text-white
-                             hover:bg-white/10 transition-all">
+                                    className="p-2 lg:p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all active:scale-95"
+                                >
                                     <X size={18} />
                                 </button>
                             </div>
                         </div>
 
-                        {/* Photo — constrained, never squeezed */}
-                        <div className="relative w-full flex items-center justify-center">
+                        {/* Image Viewer */}
+                        <div className="flex-1 flex items-center justify-center relative w-full h-full">
                             <img
                                 src={preview.display_url || `/uploads/photos/${preview.filename}`}
                                 alt="Preview"
-                                style={{
-                                    maxWidth: '100%',
-                                    maxHeight: 'calc(100vh - 160px)',
-                                    width: 'auto',
-                                    height: 'auto',
-                                    objectFit: 'contain',
-                                }}
-                                className="rounded-2xl shadow-2xl"
+                                className="max-w-full max-h-full object-contain rounded-lg lg:rounded-2xl shadow-2xl transition-transform duration-300"
                             />
 
-                            {/* Prev arrow */}
-                            <button
-                                onClick={() => advancePreview(-1)}
-                                disabled={previewIdx <= 0}
-                                className="absolute left-2 p-2.5 rounded-xl bg-black/60 text-white
-                           hover:bg-black/80 disabled:opacity-20 transition-all
-                           backdrop-blur-sm">
-                                <ChevronLeft size={22} />
+                            <button onClick={(e) => { e.stopPropagation(); advancePreview(-1); }} disabled={previewIdx <= 0}
+                                className="absolute left-0 sm:left-4 p-3 rounded-full bg-black/40 hover:bg-black/80 text-white disabled:opacity-0 transition-all backdrop-blur-md border border-white/10">
+                                <ChevronLeft size={24} />
                             </button>
 
-                            {/* Next arrow */}
-                            <button
-                                onClick={() => advancePreview(1)}
-                                disabled={previewIdx >= photos.length - 1}
-                                className="absolute right-2 p-2.5 rounded-xl bg-black/60 text-white
-                           hover:bg-black/80 disabled:opacity-20 transition-all
-                           backdrop-blur-sm">
-                                <ChevronRight size={22} />
+                            <button onClick={(e) => { e.stopPropagation(); advancePreview(1); }} disabled={previewIdx >= photos.length - 1}
+                                className="absolute right-0 sm:right-4 p-3 rounded-full bg-black/40 hover:bg-black/80 text-white disabled:opacity-0 transition-all backdrop-blur-md border border-white/10">
+                                <ChevronRight size={24} />
                             </button>
                         </div>
-
-                        {/* Swipe hint on mobile */}
-                        <p className="text-gray-700 text-xs mt-3">
-                            Use arrow keys or buttons to navigate · Click outside to close
-                        </p>
                     </div>
                 </div>
             )}
 
-            {/* ── ALL-DELETED CONFIRM DIALOG ── */}
+            {/* Confirm Modal */}
             {confirming && (
-                <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-                    <div className="glass-strong rounded-2xl border border-white/10 p-6
-                          max-w-sm w-full shadow-card">
-                        <div className="flex items-start gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30
-                              flex items-center justify-center shrink-0 mt-0.5">
-                                <AlertTriangle size={20} className="text-red-400" />
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+                    <div className="glass-ultra rounded-[2rem] border border-white/10 p-8 max-w-sm w-full shadow-card animate-fade-in-up">
+                        <div className="flex flex-col items-center text-center mb-6">
+                            <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
+                                <AlertTriangle size={28} className="text-red-400" />
                             </div>
-                            <div>
-                                <p className="text-white font-semibold">Delete all photos?</p>
-                                <p className="text-gray-500 text-sm mt-0.5">
-                                    {deletedList.length} photo{deletedList.length !== 1 ? 's' : ''} will be permanently removed
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 mb-5">
-                            <p className="text-red-400 text-xs leading-relaxed flex items-start gap-2">
-                                <AlertTriangle size={11} className="mt-0.5 shrink-0" />
-                                Deleted photos cannot be recovered. Make sure you have saved
-                                copies before proceeding.
+                            <h3 className="text-xl font-bold text-white tracking-tight">Delete everything?</h3>
+                            <p className="text-text-muted text-sm mt-2">
+                                You are about to permanently delete {deletedList.length} photo{deletedList.length !== 1 ? 's' : ''}. This action cannot be undone.
                             </p>
                         </div>
-
-                        <div className="flex gap-2">
-                            <button onClick={() => setConfirming(false)}
-                                className="flex-1 border border-white/10 hover:border-white/20
-                           text-gray-400 hover:text-white text-sm py-2.5
-                           rounded-xl transition-all active:scale-95">
-                                Cancel
-                            </button>
+                        <div className="flex flex-col gap-3">
                             <button onClick={commitAndProceed} disabled={saving}
-                                className="flex-1 bg-red-600 hover:bg-red-500 text-white text-sm
-                           font-semibold py-2.5 rounded-xl transition-all
-                           active:scale-95 disabled:opacity-50
-                           flex items-center justify-center gap-2">
-                                {saving ? <Spinner size="sm" /> : <Trash2 size={14} />}
-                                Delete & Continue
+                                className="w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-3.5 rounded-xl transition-all ease-spring active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-red-900/20">
+                                {saving ? <Spinner size="sm" /> : <Trash2 size={16} />}
+                                Yes, Delete All
+                            </button>
+                            <button onClick={() => setConfirming(false)}
+                                className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-white py-3.5 rounded-xl transition-all ease-spring active:scale-[0.98]">
+                                Nevermind
                             </button>
                         </div>
                     </div>
@@ -441,65 +331,50 @@ const PhotoReviewPage = () => {
     );
 };
 
-// ── PhotoCard — blur background, full photo visible ──────────────────────────
-
+// PhotoCard — Premium aesthetic with strong hover effects
 const PhotoCard = ({ photo, onPreview, onDelete }) => {
     const [imgSrc, setImgSrc] = useState(
         photo.thumb_url || `/uploads/photos/${photo.filename}`
     );
 
-    // If thumb fails to load, fall back to full photo
     const handleImgError = () => {
-        setImgSrc(
-            photo.display_url || `/uploads/photos/${photo.filename}`
-        );
+        setImgSrc(photo.display_url || `/uploads/photos/${photo.filename}`);
     };
 
     return (
-        <div className="break-inside-avoid mb-3 group relative glass rounded-2xl
-                    overflow-hidden border border-white/[0.06]
-                    hover:border-violet-500/30 transition-all duration-300 cursor-pointer"
+        <div className="break-inside-avoid relative group cursor-pointer overflow-hidden rounded-[1.5rem] bg-surface-elevated/50 border border-white/[0.04] transition-all duration-500 ease-smooth-out hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] hover:-translate-y-1 hover:border-accent/40"
             onClick={onPreview}
         >
-            {/* Blur background */}
-            <div className="relative">
-                <div className="absolute inset-0 overflow-hidden">
-                    <img src={imgSrc} aria-hidden="true"
-                        onError={handleImgError}
-                        className="w-full h-full object-cover scale-110 blur-xl opacity-60" />
-                    <div className="absolute inset-0 bg-black/30" />
+            <img 
+                src={imgSrc} 
+                loading="lazy" 
+                alt="Photo"
+                onError={handleImgError}
+                className="w-full object-contain relative z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                style={{ maxHeight: '400px', minHeight: '120px' }} 
+            />
+            
+            {/* Elegant overlay gradient */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none" />
+
+            {/* Hover Actions */}
+            <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-all duration-300 z-30 translate-y-4 group-hover:translate-y-0">
+                <div className="flex gap-2">
+                    <button onClick={(e) => { e.stopPropagation(); onPreview(); }}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm backdrop-blur-md transition-all active:scale-95 border border-white/20 font-medium">
+                        <ZoomIn size={14} /> View
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                        className="w-10 flex items-center justify-center rounded-xl bg-red-500/80 hover:bg-red-500 text-white backdrop-blur-md transition-all active:scale-95 shadow-md">
+                        <Trash2 size={14} />
+                    </button>
                 </div>
-                <img src={imgSrc} loading="lazy" alt="Photo"
-                    onError={handleImgError}
-                    className="relative z-10 w-full object-contain"
-                    style={{ maxHeight: '280px', minHeight: '100px' }} />
             </div>
 
-            {/* Hover overlay */}
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50
-                      transition-all duration-300 flex flex-col items-center
-                      justify-center gap-2 opacity-0 group-hover:opacity-100 z-20">
-                <button onClick={(e) => { e.stopPropagation(); onPreview(); }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/20
-                     hover:bg-white/30 text-white text-sm backdrop-blur-sm
-                     transition-all active:scale-95 border border-white/20">
-                    <ZoomIn size={14} /> Preview
-                </button>
-                <button onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600/30
-                     hover:bg-red-600/50 text-red-300 text-sm backdrop-blur-sm
-                     transition-all active:scale-95 border border-red-500/40">
-                    <Trash2 size={14} /> Delete
-                </button>
-            </div>
-
-            {/* Mobile delete — always visible */}
+            {/* Mobile-only trash icon always visible */}
             <button onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                className="absolute top-2 right-2 z-30 p-1.5 rounded-lg bg-black/60
-                   text-red-400 hover:bg-red-900/60 transition-all active:scale-95
-                   sm:opacity-0 sm:group-hover:opacity-100
-                   border border-red-500/30 backdrop-blur-sm">
-                <Trash2 size={13} />
+                className="absolute top-3 right-3 z-30 p-2 rounded-full bg-black/40 text-red-400 backdrop-blur-md sm:hidden border border-white/10">
+                <Trash2 size={14} />
             </button>
         </div>
     );

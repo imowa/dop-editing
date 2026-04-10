@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+    ArrowLeft, LogOut, Layout, AlertTriangle
+} from 'lucide-react';
 import { list } from '../api/templates';
 import useSessionStore from '../store/sessionStore';
 import useEditorStore from '../store/editorStore';
@@ -24,64 +27,86 @@ const TemplateSelectPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#09090f] flex flex-col page-enter">
+        <div className="min-h-screen bg-surface-base flex flex-col page-enter overflow-hidden relative">
+            
+            {/* Ambient Background Focus */}
+            <div className="absolute top-0 left-0 w-full h-[60vh] bg-gradient-to-b from-indigo-500/5 to-transparent pointer-events-none" />
 
-            {/* Top bar */}
-            <div className="h-14 glass-strong border-b border-white/[0.06] flex items-center justify-between px-6 shrink-0 z-10">
-                <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-glow-sm">
-                        <span className="text-white text-[10px] sm:text-xs font-bold">PS</span>
+            {/* Floating Top Navigation */}
+            <div className="w-full flex justify-center pt-6 px-4 shrink-0 relative z-40">
+                <div className="glass-strong rounded-full px-5 py-3 flex items-center justify-between w-full max-w-5xl shadow-card transition-all lg:hover:shadow-glow-sm">
+                    {/* Progress Pill / Title */}
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 border border-accent/30 text-accent-glow text-xs font-bold tracking-widest uppercase">
+                            Step 2
+                        </div>
+                        <h1 className="font-semibold text-white tracking-tight hidden sm:block">Select Template</h1>
                     </div>
-                    <div>
-                        <span className="text-white font-semibold text-sm">Select Template</span>
-                    </div>
-                </div>
 
-                <div className="flex items-center gap-3">
-                    <span className="text-gray-500 text-sm hidden sm:inline">
-                        Register: <span className="text-gray-300 font-mono">{customerId}</span>
-                    </span>
-                    <button
-                        onClick={() => { clearSession(); navigate('/'); }}
-                        className="flex items-center gap-1.5 text-sm text-gray-400
-                       hover:text-white border border-white/10 hover:border-white/30
-                       px-3 py-1.5 rounded-xl transition-all duration-200 active:scale-95"
-                    >
-                        ← Exit Session
-                    </button>
+                    {/* Right Actions */}
+                    <div className="flex items-center gap-4">
+                        <button onClick={() => navigate('/review')}
+                            className="flex items-center gap-2 p-2 sm:px-4 sm:py-2 rounded-full text-text-muted hover:text-white hover:bg-white/10 transition-all active:scale-95 border border-transparent hover:border-white/10 text-sm font-medium">
+                            <ArrowLeft size={16} />
+                            <span className="hidden sm:inline">Back to Photos</span>
+                        </button>
+                        
+                        <div className="w-px h-5 bg-white/10 hidden sm:block mx-1" />
+                        
+                        <button
+                            onClick={() => { clearSession(); navigate('/'); }}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm transition-all active:scale-95 group font-medium"
+                        >
+                            <LogOut size={14} className="group-hover:-translate-x-1 transition-transform" />
+                            <span className="hidden sm:inline">End Session</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            {/* Content */}
-            <div className="flex-1 p-6 md:p-8">
-                {/* Page title section */}
-                <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-white">Choose Your Template</h2>
-                    <p className="text-gray-500 text-sm mt-1">Select a design to get started</p>
+            {/* Main Content Area */}
+            <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-8 relative z-10 overflow-y-auto custom-scrollbar pb-32 pt-10">
+                
+                {/* Page Title Header */}
+                <div className="text-center mb-10 flex flex-col items-center animate-fade-in-up">
+                    <div className="w-16 h-16 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
+                        <Layout size={32} className="text-indigo-400" />
+                    </div>
+                    <h2 className="text-3xl font-bold text-white tracking-tight mb-2">Choose your layout</h2>
+                    <p className="text-text-muted">Select a template to arrange your photos</p>
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center h-64">
+                    <div className="flex flex-col items-center justify-center h-[40vh] gap-4 text-text-muted animate-pulse">
                         <Spinner size="lg" />
+                        <span>Loading templates...</span>
                     </div>
                 ) : templates.length === 0 ? (
-                    <div className="text-center text-gray-500 mt-20">
-                        <div className="inline-flex w-16 h-16 rounded-full bg-white/5 items-center justify-center mb-4">
-                            <svg className="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
+                    <div className="flex flex-col items-center justify-center h-[40vh] text-center gap-4 animate-fade-in-up">
+                        <div className="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                            <AlertTriangle size={32} className="text-amber-400" />
                         </div>
-                        <p className="text-lg text-gray-300">No templates available yet.</p>
-                        <p className="text-sm mt-1">Please ask staff to add templates.</p>
+                        <h3 className="text-xl font-bold text-white">No Templates Available</h3>
+                        <p className="text-text-muted">There are no templates configured for this session yet.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                        {templates.map((t) => (
-                            <TemplateCard key={t.id} template={t} onSelect={handleSelect} />
+                    // Bento Box Layout Strategy
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {templates.map((t, i) => (
+                            <div 
+                                key={t.id} 
+                                className="animate-fade-in-up" 
+                                style={{ animationDelay: `${(i % 10) * 80}ms` }}
+                            >
+                                <TemplateCard template={t} onSelect={handleSelect} />
+                            </div>
                         ))}
                     </div>
                 )}
             </div>
+            
+            {/* Elegant footer fade out */}
+            <div className="fixed bottom-0 left-0 w-full h-24 bg-gradient-to-t from-surface-base to-transparent pointer-events-none z-30" />
         </div>
     );
 };

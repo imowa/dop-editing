@@ -69,30 +69,36 @@ const SlotToolbar = ({ slot, slotPxBounds, canvasRect, onFit, onDone, onRemove }
                 zIndex: 50,
                 pointerEvents: 'all',
             }}
-            className="flex items-center justify-center"
+            className="flex items-center justify-center animate-fade-in-up origin-bottom"
         >
-            <div className="glass-strong rounded-2xl border border-white/20
-                    shadow-glow px-2 py-1.5 flex items-center gap-1.5">
+            <div className="glass-ultra rounded-full border border-white/10
+                    shadow-card p-1.5 flex items-center gap-1 backdrop-blur-3xl">
                 {/* Reset position */}
                 <button onClick={onFit}
-                    className="flex items-center gap-1 text-xs text-gray-300
-                   hover:text-white px-2.5 py-1.5 rounded-xl
-                   hover:bg-white/10 transition-all active:scale-95">
-                    ⊡ Reset
+                    className="flex items-center gap-1.5 text-xs font-semibold text-text-muted
+                   hover:text-white px-4 py-2.5 rounded-full
+                   hover:bg-white/10 transition-all active:scale-95 group">
+                    <span className="text-lg leading-none transition-transform group-hover:rotate-90">⊡</span>
+                    Reset
                 </button>
+
+                <div className="w-px h-5 bg-white/10 mx-1" />
 
                 {/* Remove photo */}
                 <button onClick={onRemove}
-                    className="flex items-center gap-1 text-xs text-red-400
-                   hover:text-red-300 px-2.5 py-1.5 rounded-xl
-                   hover:bg-red-500/10 transition-all active:scale-95">
-                    ✕ Remove
+                    className="flex items-center gap-1.5 text-xs font-semibold text-red-400
+                   hover:text-red-300 px-4 py-2.5 rounded-full
+                   hover:bg-red-500/10 transition-all active:scale-95 group">
+                    <span className="text-lg leading-none transition-transform group-hover:rotate-90">✕</span>
+                    Remove
                 </button>
+
+                <div className="w-px h-5 bg-white/10 mx-1" />
 
                 {/* Tap outside or this to close */}
                 <button onClick={onDone}
-                    className="text-xs bg-violet-600 hover:bg-violet-500 text-white
-                   px-3 py-1.5 rounded-xl transition-all active:scale-95 font-medium">
+                    className="flex items-center justify-center w-10 h-10 bg-accent hover:bg-accent-light text-white
+                   rounded-full transition-all active:scale-95 font-medium shadow-glow hover:shadow-glow-lg ml-1">
                     ✓
                 </button>
             </div>
@@ -527,45 +533,56 @@ const TemplateCanvas = ({
 
                                         // Border style
                                         if (isFlashing) {
-                                            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
-                                            ctx.fillStyle = 'rgba(16,185,129,0.25)'; ctx.fill();
+                                            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4;
+                                            ctx.fillStyle = 'rgba(52, 211, 153, 0.2)'; ctx.fill();
                                             ctx.setLineDash([]); ctx.stroke();
+                                            
+                                            // Add bright inner glow for flash
+                                            ctx.shadowColor = '#34d399';
+                                            ctx.shadowBlur = 20;
+                                            ctx.stroke();
+                                            ctx.shadowBlur = 0;
                                         } else if (isActive) {
-                                            ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 3;
-                                            ctx.fillStyle = 'rgba(124,58,237,0.08)'; ctx.fill();
+                                            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+                                            ctx.fillStyle = 'rgba(192, 132, 252, 0.08)'; ctx.fill();
                                             ctx.setLineDash([]); ctx.stroke();
+                                            // Soft active glow
+                                            ctx.shadowColor = '#c084fc';
+                                            ctx.shadowBlur = 10;
+                                            ctx.stroke();
+                                            ctx.shadowBlur = 0;
                                         } else if (isReplacing) {
-                                            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
-                                            ctx.fillStyle = 'rgba(245,158,11,0.12)'; ctx.fill();
-                                            ctx.setLineDash([6, 3]); ctx.stroke(); ctx.setLineDash([]);
+                                            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+                                            ctx.fillStyle = 'rgba(251, 191, 36, 0.12)'; ctx.fill();
+                                            ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
                                         } else if (isSelected && !isFilled) {
                                             const pulse = pulseRef.current; // 0 to 1
-                                            ctx.fillStyle = `rgba(124, 58, 237, ${0.15 + pulse * 0.2})`;
+                                            ctx.fillStyle = `rgba(192, 132, 252, ${0.1 + pulse * 0.15})`;
                                             ctx.fill();
 
-                                            ctx.strokeStyle = `rgba(167, 139, 250, ${0.6 + pulse * 0.4})`;
+                                            ctx.strokeStyle = `rgba(167, 139, 250, ${0.4 + pulse * 0.5})`;
                                             ctx.lineWidth = 3;
                                             ctx.setLineDash([]);
                                             ctx.stroke();
                                         } else if (!isFilled) {
-                                            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-                                            ctx.lineWidth = 2; ctx.setLineDash([8, 4]);
+                                            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                                            ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
                                             ctx.stroke(); ctx.setLineDash([]);
                                         } else {
                                             // Filled inactive — thin subtle border
-                                            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                                            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
                                             ctx.lineWidth = 1; ctx.stroke();
                                         }
 
                                         // Number label — empty or selected
                                         if (!isFilled || isSelected || isReplacing) {
-                                            const fs = Math.max(16, Math.min(32, w * 0.18));
-                                            ctx.font = `bold ${fs}px sans-serif`;
+                                            const fs = Math.max(16, Math.min(36, w * 0.2));
+                                            ctx.font = `bold ${fs}px 'Outfit', sans-serif`;
                                             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                                            ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8;
-                                            ctx.fillStyle = isReplacing ? '#fbbf24'
-                                                : isSelected ? 'rgba(196, 181, 253, 1)'
-                                                    : 'rgba(255,255,255,0.85)';
+                                            ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10;
+                                            ctx.fillStyle = isReplacing ? '#fcd34d'
+                                                : isSelected ? '#ddd6fe'
+                                                    : 'rgba(255,255,255,0.7)';
                                             ctx.fillText(`${(slot.slot_index ?? 0) + 1}`, x + w / 2, y + h / 2);
                                             ctx.shadowBlur = 0;
                                         }
@@ -573,17 +590,22 @@ const TemplateCanvas = ({
                                         // Subtle drag hint indicator
                                         if (isFilled && !dragMovedRef.current && activeSlot !== idx) {
                                             const iconSize = Math.max(16, Math.min(24, w * 0.1));
-                                            const iconX = x + w - iconSize - 6;
-                                            const iconY = y + 6;
+                                            const iconX = x + w - iconSize - 8;
+                                            const iconY = y + 8;
 
                                             // Icon background pill
-                                            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                                            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
                                             ctx.beginPath();
-                                            ctx.roundRect(iconX - 4, iconY - 2, iconSize + 8, iconSize + 4, 6);
+                                            ctx.roundRect(iconX - 4, iconY - 2, iconSize + 8, iconSize + 4, 8);
                                             ctx.fill();
+                                            
+                                            // subtle border on hint
+                                            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                                            ctx.lineWidth = 1;
+                                            ctx.stroke();
 
                                             // Draw a simple move/drag icon (4 arrows)
-                                            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                                            ctx.fillStyle = 'rgba(255,255,255,0.9)';
                                             ctx.font = `${iconSize}px sans-serif`;
                                             ctx.textAlign = 'center';
                                             ctx.textBaseline = 'middle';

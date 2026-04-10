@@ -35,57 +35,69 @@ const RegisterPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#09090f] flex items-center justify-center p-4 page-enter">
-            {/* Ambient background glow — purely decorative */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96
-                              bg-violet-600/10 rounded-full blur-3xl" />
-                <div className="absolute bottom-1/4 right-1/4 w-64 h-64
-                              bg-indigo-600/8 rounded-full blur-3xl" />
+        <div className="min-h-screen bg-surface-base flex items-center justify-center p-4 overflow-hidden relative">
+            {/* Ambient background glow — animated floats */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-[10%] left-[20%] w-[32rem] h-[32rem]
+                              bg-accent-glow/20 rounded-full blur-[100px] animate-float animation-delay-200" />
+                <div className="absolute bottom-[10%] right-[15%] w-[40rem] h-[40rem]
+                              bg-indigo-600/15 rounded-full blur-[120px] animate-float animation-delay-500" />
             </div>
 
-            <div className="w-full max-w-sm relative z-10">
-                {/* Logo */}
-                <div className="text-center mb-10">
-                    <div className="inline-flex items-center gap-2 mb-6">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-glow-sm">
-                            <span className="text-white text-xs font-bold">PS</span>
-                        </div>
-                        <span className="text-white font-semibold tracking-wide">Photo Studio</span>
+            <div className="w-full max-w-md relative z-10 animate-fade-in-up">
+                {/* Logo & Headline */}
+                <div className="text-center mb-10 flex flex-col items-center">
+                    <div className="inline-flex items-center gap-3 mb-8 bg-white/5 border border-white/10 px-4 py-2 rounded-full shadow-glow-sm">
+                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-400 to-accent flex items-center justify-center" />
+                        <span className="text-white font-medium text-sm tracking-wide">Photo Studio Pro</span>
                     </div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Welcome Back</h1>
-                    <p className="text-gray-500 text-sm">Enter your register number to begin your session</p>
+                    <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3 tracking-tight text-balance">
+                        Welcome Back
+                    </h1>
+                    <p className="text-text-muted text-base">Enter your register code to begin</p>
                 </div>
 
                 {/* Card */}
-                <div className="glass rounded-2xl p-8 shadow-card">
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                        <input
-                            type="text"
-                            value={registerNumber}
-                            onChange={(e) => setRegisterNumber(e.target.value.toUpperCase())}
-                            placeholder="e.g. REG-001"
-                            className="w-full bg-white/5 border border-white/10 text-white text-center text-xl tracking-widest uppercase rounded-xl px-4 py-4 outline-none focus:border-violet-500/60 focus:bg-violet-500/5 focus:ring-2 focus:ring-violet-500/20 transition-all duration-200"
-                            autoFocus
-                        />
-                        {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+                <div className="glass-ultra rounded-[2rem] p-8 sm:p-10 shadow-card relative overflow-hidden group transition-all duration-500 hover:shadow-glow">
+                    {/* Inner highlight */}
+                    <div className="absolute inset-0 border border-white/10 rounded-[2rem] pointer-events-none mix-blend-overlay" />
+                    
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-6 relative z-10">
+                        <div className="relative">
+                            <input
+                                type="text"
+                                value={registerNumber}
+                                onChange={(e) => setRegisterNumber(e.target.value.toUpperCase())}
+                                placeholder="e.g. REG-001"
+                                className="w-full bg-surface-elevated/50 border border-white/10 text-white text-center text-2xl font-medium tracking-[0.2em] uppercase rounded-2xl px-6 py-5 outline-none focus:border-accent-light focus:bg-accent/5 focus:ring-4 focus:ring-accent/10 transition-all duration-300 ease-spring shadow-inner placeholder:text-white/20"
+                                autoFocus
+                            />
+                        </div>
+                        {error && (
+                            <p className="text-red-400 text-sm text-center bg-red-500/10 py-2 rounded-lg border border-red-500/20 animate-fade-in-up">
+                                {error}
+                            </p>
+                        )}
                         <button
                             type="submit"
                             disabled={loading || !registerNumber}
-                            className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl shadow-glow-sm hover:shadow-glow hover:-translate-y-0.5 transition-all duration-200 ease-spring active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="relative w-full bg-gradient-to-r from-accent to-indigo-500 text-white font-semibold text-lg py-4 rounded-2xl shadow-glow-sm hover:shadow-glow transition-all duration-300 ease-spring active:scale-[0.98] hover:scale-[1.02] hover:-translate-y-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:translate-y-0 disabled:hover:shadow-glow-sm overflow-hidden flex items-center justify-center gap-3"
                         >
+                            {/* Shiny sweep effect on hover */}
+                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_2s_infinite]" />
+                            
                             {loading ? <Spinner size="sm" /> : null}
-                            {loading ? 'Checking...' : 'Start Session'}
+                            {loading ? 'Authenticating...' : 'Start Session'}
                         </button>
                     </form>
                 </div>
 
                 {/* Admin link */}
-                <p className="text-center mt-6">
-                    <a href="/admin/login" className="text-gray-700 hover:text-gray-500 text-xs transition-colors">
-                        Admin Panel →
+                <div className="text-center mt-10">
+                    <a href="/admin/login" className="inline-flex items-center gap-1.5 text-text-dim hover:text-text-muted text-sm font-medium transition-colors hover:bg-white/5 px-4 py-2 rounded-full">
+                        Admin Login <span className="opacity-50">→</span>
                     </a>
-                </p>
+                </div>
             </div>
         </div>
     );

@@ -5,7 +5,7 @@ import { upload, list as listPhotos } from '../../api/photos';
 import { uploadRegisterToDrive, getRegisterUploadStatus, getDriveStatus } from '../../api/drive';
 import useAdminAuth from '../../hooks/useAdminAuth';
 import Spinner from '../../components/common/Spinner';
-import { Plus, ChevronDown, ChevronUp, Upload, X, Users, Check } from 'lucide-react';
+import { Plus, ChevronDown, ChevronUp, Upload, X, Users, Check, ExternalLink, Image as ImageIcon } from 'lucide-react';
 
 const AdminRegisters = () => {
     const { isLoading: authLoading } = useAdminAuth();
@@ -148,258 +148,272 @@ const AdminRegisters = () => {
 
     if (authLoading) {
         return (
-            <div className="min-h-screen bg-[#09090f] flex items-center justify-center">
+            <div className="h-screen bg-surface-base flex items-center justify-center page-enter">
                 <Spinner size="lg" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#09090f] page-enter">
-
-            {/* Top bar */}
-            <div className="h-14 glass-strong border-b border-white/[0.06] flex items-center justify-between px-6 shrink-0 sticky top-0 z-20">
-                <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/admin')} className="text-gray-500 hover:text-white text-sm transition-colors hover:-translate-x-0.5 transform duration-150">
-                        ← Back
+        <div className="min-h-screen bg-surface-base flex flex-col relative overflow-hidden page-enter">
+            {/* Ambient Background */}
+            <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-accent/5 blur-[120px] rounded-full pointer-events-none" />
+            
+            {/* Top Bar Dock */}
+            <div className="w-full flex justify-center pt-6 px-4 md:px-8 shrink-0 relative z-40">
+                <div className="glass-strong rounded-full px-6 py-3 flex items-center justify-between w-full max-w-7xl shadow-card backdrop-blur-3xl border border-white/10">
+                    <div className="flex items-center gap-3">
+                        <button 
+                            onClick={() => navigate('/admin')} 
+                            className="text-text-muted hover:text-white text-sm font-medium transition-colors hover:-translate-x-1 duration-200"
+                        >
+                            &larr; Dashboard
+                        </button>
+                        <span className="text-white/20">/</span>
+                        <span className="text-white font-bold text-sm tracking-wide uppercase">Registers</span>
+                    </div>
+                    <button
+                        onClick={() => { setShowForm(!showForm); setError(''); }}
+                        className="bg-accent hover:bg-accent-glow text-white text-sm font-bold px-5 py-2 rounded-full shadow-glow-sm hover:shadow-glow transition-all duration-300 ease-spring flex items-center gap-2 active:scale-95"
+                    >
+                        {showForm ? <><X size={16} /> Cancel</> : <><Plus size={16} /> New Session</>}
                     </button>
-                    <span className="text-gray-600">/</span>
-                    <span className="text-white font-semibold text-sm">Registers</span>
                 </div>
-                <button
-                    onClick={() => { setShowForm(!showForm); setError(''); }}
-                    className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-glow-sm hover:shadow-glow transition-all duration-200 flex items-center gap-1.5 active:scale-95"
-                >
-                    {showForm ? <><X size={14} /> Cancel</> : <><Plus size={14} /> New Register</>}
-                </button>
             </div>
 
-            <div className="p-6 max-w-5xl mx-auto">
+            <div className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 relative z-10 flex flex-col gap-6">
 
-                {/* Feedback messages */}
+                {/* Feedback Tags */}
                 {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-xl mb-4 flex items-center gap-2">
-                        <X size={16} /> {error}
+                    <div className="animate-fade-in-up bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium px-4 py-3 rounded-2xl flex items-center gap-3 shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+                        <X size={16} className="shrink-0" /> {error}
                     </div>
                 )}
                 {success && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm px-4 py-3 rounded-xl mb-4 flex items-center gap-2">
-                        <Check size={16} /> {success}
+                    <div className="animate-fade-in-up bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium px-4 py-3 rounded-2xl flex items-center gap-3 shadow-[0_0_15px_rgba(52,211,153,0.1)]">
+                        <Check size={16} className="shrink-0" /> {success}
                     </div>
                 )}
 
-                {/* New register form */}
-                {showForm && (
-                    <div className="glass border border-white/[0.06] rounded-2xl p-5 mb-6 shadow-card overflow-hidden">
-                        <h3 className="text-white font-semibold mb-4 text-sm">Create New Register</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">Register Number *</label>
+                {/* Form Module */}
+                <div className={`overflow-hidden transition-all duration-500 ease-spring ${showForm ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <div className="glass-ultra rounded-[2rem] p-8 border border-white/10 shadow-card">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center border border-accent/30">
+                                <Plus size={16} className="text-accent" />
+                            </div>
+                            <h3 className="text-xl font-bold text-white tracking-tight">Create New Session</h3>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">Register Key</label>
                                 <input
                                     type="text"
                                     placeholder="e.g. REG-001"
                                     value={formData.register_number}
                                     onChange={(e) => setFormData({ ...formData, register_number: e.target.value.toUpperCase() })}
-                                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-sm outline-none focus:border-violet-500/60 focus:bg-violet-500/5 focus:ring-2 focus:ring-violet-500/20 transition-all duration-200"
+                                    className="w-full bg-surface-elevated/50 border border-white/10 text-white rounded-2xl px-5 py-3 outline-none focus:border-accent/50 focus:bg-accent/5 focus:ring-4 focus:ring-accent/10 transition-all duration-300 font-mono tracking-wider"
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">Customer Name *</label>
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">Customer Name</label>
                                 <input
                                     type="text"
-                                    placeholder="Customer full name"
+                                    placeholder="Full name"
                                     value={formData.customer_name}
                                     onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
-                                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-sm outline-none focus:border-violet-500/60 focus:bg-violet-500/5 focus:ring-2 focus:ring-violet-500/20 transition-all duration-200"
+                                    className="w-full bg-surface-elevated/50 border border-white/10 text-white rounded-2xl px-5 py-3 outline-none focus:border-accent/50 focus:bg-accent/5 focus:ring-4 focus:ring-accent/10 transition-all duration-300"
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-medium text-gray-400 tracking-wide uppercase">Session Date</label>
+                            <div className="flex flex-col gap-2">
+                                <label className="text-xs font-bold text-text-muted tracking-widest uppercase ml-1">Session Date</label>
                                 <input
                                     type="date"
                                     value={formData.session_date}
                                     onChange={(e) => setFormData({ ...formData, session_date: e.target.value })}
-                                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-sm outline-none focus:border-violet-500/60 focus:bg-violet-500/5 focus:ring-2 focus:ring-violet-500/20 transition-all duration-200"
+                                    className="w-full bg-surface-elevated/50 border border-white/10 text-white rounded-2xl px-5 py-3 outline-none focus:border-accent/50 focus:bg-accent/5 focus:ring-4 focus:ring-accent/10 transition-all duration-300"
+                                    style={{ colorScheme: 'dark' }}
                                 />
                             </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex justify-end pr-2">
                             <button
                                 onClick={handleCreate}
-                                className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-glow-sm hover:shadow-glow transition-all duration-200 active:scale-95"
+                                className="bg-accent hover:bg-accent-glow text-white text-sm font-bold px-8 py-3 rounded-full shadow-glow-sm hover:shadow-glow transition-all duration-300 ease-spring active:scale-95"
                             >
-                                Create Register
-                            </button>
-                            <button
-                                onClick={() => { setShowForm(false); setError(''); }}
-                                className="glass-strong border border-white/10 hover:border-white/20 hover:bg-white/5 text-gray-300 text-sm px-5 py-2.5 rounded-xl transition-all duration-200"
-                            >
-                                Cancel
+                                Initialize Session
                             </button>
                         </div>
                     </div>
-                )}
+                </div>
 
-                {/* Registers table */}
+                {/* Main Table Area */}
                 {loading ? (
-                    <div className="flex items-center justify-center h-48">
+                    <div className="flex items-center justify-center p-20 glass-ultra rounded-[2rem]">
                         <Spinner size="lg" />
                     </div>
                 ) : registers.length === 0 ? (
-                    <div className="text-center text-gray-500 py-20 glass rounded-2xl border border-white/[0.06]">
-                        <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <Users size={20} className="text-gray-400" />
+                    <div className="glass-ultra rounded-[2rem] p-16 border border-white/10 text-center animate-fade-in-up">
+                        <div className="w-20 h-20 bg-surface-elevated rounded-3xl flex items-center justify-center mx-auto mb-6 border border-white/5 shadow-inner">
+                            <Users size={32} className="text-text-muted opacity-50" />
                         </div>
-                        <p className="text-white">No registers yet</p>
-                        <p className="text-sm mt-1 text-gray-500">Click "+ New Register" to create one.</p>
+                        <h2 className="text-2xl font-bold text-white mb-2">No Active Registers</h2>
+                        <p className="text-text-muted max-w-sm mx-auto">Click "New Session" in the top bar to generate a register key for a customer.</p>
                     </div>
                 ) : (
-                    <div className="glass rounded-2xl border border-white/[0.06] overflow-hidden shadow-card">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="bg-white/[0.02] border-b border-white/[0.06]">
-                                    <th className="text-left text-gray-500 text-xs font-medium px-5 py-3 uppercase tracking-wider">Register #</th>
-                                    <th className="text-left text-gray-500 text-xs font-medium px-5 py-3 uppercase tracking-wider">Customer</th>
-                                    <th className="text-left text-gray-500 text-xs font-medium px-5 py-3 uppercase tracking-wider hidden sm:table-cell">Date</th>
-                                    <th className="text-left text-gray-500 text-xs font-medium px-5 py-3 uppercase tracking-wider">Status</th>
-                                    <th className="text-left text-gray-500 text-xs font-medium px-5 py-3 uppercase tracking-wider"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {registers.map((reg) => (
-                                    <React.Fragment key={reg.id}>
-                                        {/* Main row */}
-                                        <tr
-                                            onClick={() => handleExpand(reg)}
-                                            className="border-b border-white/[0.04] hover:bg-white/[0.03] cursor-pointer transition-colors"
-                                        >
-                                            <td className="px-5 py-4 text-violet-400 font-mono font-semibold">
-                                                {reg.register_number}
-                                            </td>
-                                            <td className="px-5 py-4 text-white font-medium">{reg.customer_name}</td>
-                                            <td className="px-5 py-4 text-gray-400 hidden sm:table-cell">{reg.session_date || '—'}</td>
-                                            <td className="px-5 py-4">
-                                                <span
-                                                    onClick={(e) => { e.stopPropagation(); handleToggleActive(reg); }}
-                                                    className={`inline-flex items-center px-2.5 py-1 text-[10px] font-bold uppercase rounded-full cursor-pointer transition-all duration-200 border ${reg.is_active
-                                                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
-                                                        : 'bg-gray-500/10 text-gray-500 border-gray-500/20 hover:bg-gray-500/20'
-                                                        }`}
-                                                    title={reg.is_active ? 'Click to deactivate' : 'Click to activate'}
-                                                >
-                                                    {reg.is_active ? 'Active' : 'Inactive'}
-                                                </span>
-                                            </td>
-                                            <td className="px-5 py-4 text-right">
-                                                <button className="text-gray-500 hover:text-violet-400 transition-colors">
-                                                    {expandedId === reg.id ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                                                </button>
-                                            </td>
-                                        </tr>
-
-                                        {/* Expanded detail row */}
-                                        {expandedId === reg.id && (
-                                            <tr key={`detail-${reg.id}`}>
-                                                <td colSpan={5} className="bg-black/30 px-6 py-6 border-b border-white/[0.06] shadow-inner">
-                                                    <div className="flex flex-col gap-6">
-
-                                                        {/* Upload section */}
-                                                        <div>
-                                                            <div className="flex items-center gap-2 mb-3">
-                                                                <Upload size={14} className="text-violet-400" />
-                                                                <p className="text-gray-400 text-xs uppercase tracking-wider font-semibold">
-                                                                    Upload Photos
-                                                                </p>
-                                                            </div>
-                                                            <div className="flex items-center gap-3 flex-wrap">
-                                                                <label className="flex-1 max-w-sm glass border border-white/10 hover:border-violet-500/40 rounded-xl px-4 py-2 cursor-pointer transition-colors flex items-center gap-2">
-                                                                    <span className="text-sm text-gray-400 truncate">
-                                                                        {selectedFiles ? `${selectedFiles.length} file(s) selected` : 'Select JPG/PNG files...'}
-                                                                    </span>
-                                                                    <input
-                                                                        type="file"
-                                                                        multiple
-                                                                        name="photos"
-                                                                        accept="image/*"
-                                                                        onChange={(e) => setSelectedFiles(e.target.files)}
-                                                                        className="hidden"
-                                                                    />
-                                                                </label>
-                                                                <button
-                                                                    onClick={() => handleUpload(reg.id)}
-                                                                    disabled={uploading || !selectedFiles}
-                                                                    className="bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 active:scale-95"
-                                                                >
-                                                                    {uploading ? <Spinner size="sm" /> : <Upload size={14} />}
-                                                                    {uploading ? 'Uploading...' : 'Upload Now'}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Photo thumbnails */}
-                                                        <div>
-                                                            <div className="flex items-center justify-between mb-3 border-t border-white/[0.06] pt-5">
-                                                                <p className="text-gray-400 text-xs uppercase tracking-wider font-semibold">
-                                                                    Uploaded Photos ({photos[reg.id]?.length || 0})
-                                                                </p>
-                                                            </div>
-                                                            {photos[reg.id]?.length > 0 ? (
-                                                                <div className="flex flex-wrap gap-3">
-                                                                    {photos[reg.id].map((photo) => {
-                                                                        const url = photo.thumb_url || (photo.filename ? `/uploads/photos/${photo.filename}` : photo);
-                                                                        return (
-                                                                            <div key={photo.id || url} className="relative group rounded-xl overflow-hidden border border-white/10 hover:border-violet-500/40 transition-colors shadow-sm">
-                                                                                <img
-                                                                                    src={url}
-                                                                                    loading="lazy"
-                                                                                    alt=""
-                                                                                    className="w-24 h-24 object-cover"
-                                                                                />
-                                                                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                                                                    {/* Could add delete button here in future */}
-                                                                                </div>
-                                                                            </div>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                            ) : (
-                                                                <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-4 text-center">
-                                                                    <p className="text-gray-500 text-sm">No photos uploaded to this register yet.</p>
-                                                                </div>
-                                                            )}
-
-                                                            {/* Google Drive Upload */}
-                                                            {driveStatus?.connected && photos[reg.id]?.length > 0 && (
-                                                                <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-4">
-                                                                    <button
-                                                                        onClick={() => handleDriveUpload(reg.id)}
-                                                                        disabled={uploadingDrive[reg.id]}
-                                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-glow-sm"
-                                                                    >
-                                                                        {uploadingDrive[reg.id] ? 'Uploading to Drive...' : 'Upload to Google Drive'}
-                                                                    </button>
-                                                                    {driveResults[reg.id]?.folder_url && (
-                                                                        <a href={driveResults[reg.id].folder_url}
-                                                                            target="_blank" rel="noopener noreferrer"
-                                                                            className="text-sm text-blue-400 hover:text-blue-300 underline font-medium">
-                                                                            Open in Drive ({driveResults[reg.id].photo_count} photos)
-                                                                        </a>
-                                                                    )}
-                                                                    {driveResults[reg.id]?.error && (
-                                                                        <p className="text-sm text-red-400">{driveResults[reg.id].error}</p>
-                                                                    )}
-                                                                </div>
-                                                            )}
-                                                        </div>
-
+                    <div className="glass-ultra rounded-[2rem] border border-white/10 overflow-hidden shadow-card animate-fade-in-up">
+                        <div className="overflow-x-auto min-h-[400px]">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b border-white/10 bg-surface-elevated/30">
+                                        <th className="text-left text-text-muted text-xs font-bold px-6 py-5 uppercase tracking-widest">Register Key</th>
+                                        <th className="text-left text-text-muted text-xs font-bold px-6 py-5 uppercase tracking-widest">Customer Details</th>
+                                        <th className="text-left text-text-muted text-xs font-bold px-6 py-5 uppercase tracking-widest hidden sm:table-cell">Date</th>
+                                        <th className="text-left text-text-muted text-xs font-bold px-6 py-5 uppercase tracking-widest">Status</th>
+                                        <th className="px-6 py-5"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {registers.map((reg) => (
+                                        <React.Fragment key={reg.id}>
+                                            <tr
+                                                onClick={() => handleExpand(reg)}
+                                                className="border-b border-white/[0.04] hover:bg-white/[0.02] cursor-pointer transition-colors group"
+                                            >
+                                                <td className="px-6 py-5">
+                                                    <div className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-elevated border border-white/5 font-mono text-accent font-bold tracking-wide">
+                                                        {reg.register_number}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-5 text-white font-medium text-base">
+                                                    {reg.customer_name}
+                                                </td>
+                                                <td className="px-6 py-5 text-text-muted font-medium hidden sm:table-cell">
+                                                    {reg.session_date || '—'}
+                                                </td>
+                                                <td className="px-6 py-5">
+                                                    <span
+                                                        onClick={(e) => { e.stopPropagation(); handleToggleActive(reg); }}
+                                                        className={`inline-flex items-center px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer transition-all duration-300 border ${reg.is_active
+                                                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 hover:border-emerald-500/30'
+                                                            : 'bg-white/5 text-text-muted border-white/10 hover:bg-white/10 hover:text-white'
+                                                            }`}
+                                                    >
+                                                        {reg.is_active ? 'Active' : 'Archived'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-5 text-right">
+                                                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-transparent group-hover:bg-white/5 transition-colors ml-auto">
+                                                        {expandedId === reg.id ? <ChevronUp size={18} className="text-white" /> : <ChevronDown size={18} className="text-text-muted group-hover:text-white transition-colors" />}
                                                     </div>
                                                 </td>
                                             </tr>
-                                        )}
-                                    </React.Fragment>
-                                ))}
-                            </tbody>
-                        </table>
+
+                                            {/* Expanded Workspace */}
+                                            {expandedId === reg.id && (
+                                                <tr key={`detail-${reg.id}`}>
+                                                    <td colSpan={5} className="bg-surface-elevated/40 px-6 py-8 border-b border-white/[0.06] shadow-inner relative overflow-hidden">
+                                                        <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+                                                        
+                                                        <div className="flex flex-col gap-8 max-w-5xl">
+                                                            
+                                                            {/* Upload Control */}
+                                                            <div className="glass border border-white/10 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6 justify-between flex-wrap">
+                                                                <div className="flex items-center gap-4">
+                                                                    <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center border border-accent/20">
+                                                                        <ImageIcon size={20} className="text-accent" />
+                                                                    </div>
+                                                                    <div>
+                                                                        <h4 className="text-white font-bold tracking-wide">Photo Assets</h4>
+                                                                        <p className="text-sm text-text-muted mt-0.5">Upload high-res images for this session.</p>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                                                    <label className="flex-1 sm:flex-initial bg-surface-elevated hover:bg-white/10 border border-white/10 hover:border-accent/40 rounded-xl px-5 py-2.5 cursor-pointer transition-all flex items-center justify-center gap-2">
+                                                                        <span className="text-sm font-medium text-white/80">
+                                                                            {selectedFiles ? `${selectedFiles.length} files selected` : 'Select JPG/PNG'}
+                                                                        </span>
+                                                                        <input type="file" multiple accept="image/*" onChange={(e) => setSelectedFiles(e.target.files)} className="hidden" />
+                                                                    </label>
+                                                                    
+                                                                    <button
+                                                                        onClick={() => handleUpload(reg.id)}
+                                                                        disabled={uploading || !selectedFiles}
+                                                                        className="bg-accent hover:bg-accent-glow text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 active:scale-95 shadow-glow-sm"
+                                                                    >
+                                                                        {uploading ? <Spinner size="sm" /> : <Upload size={16} />}
+                                                                        {uploading ? 'Processing...' : 'Upload'}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Thumbnail Grid & Cloud Integration */}
+                                                            <div>
+                                                                <div className="flex items-center justify-between mb-4">
+                                                                    <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                                                        <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+                                                                        Asset Library <span className="text-text-muted">({photos[reg.id]?.length || 0})</span>
+                                                                    </h4>
+                                                                </div>
+                                                                
+                                                                {photos[reg.id]?.length > 0 ? (
+                                                                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                                                                        {photos[reg.id].map((photo) => {
+                                                                            const url = photo.thumb_url || (photo.filename ? `/uploads/photos/${photo.filename}` : photo);
+                                                                            return (
+                                                                                <div key={photo.id || url} className="aspect-square relative group rounded-2xl overflow-hidden border border-white/10 hover:border-accent/50 transition-all hover:shadow-glow-sm">
+                                                                                    <img src={url} loading="lazy" alt="" className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500 ease-out" />
+                                                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                                                </div>
+                                                                            );
+                                                                        })}
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="p-8 border border-white/5 border-dashed rounded-2xl text-center text-text-muted text-sm font-medium">
+                                                                        No assets ingested.
+                                                                    </div>
+                                                                )}
+
+                                                                {/* Cloud Sync Tool */}
+                                                                {driveStatus?.connected && photos[reg.id]?.length > 0 && (
+                                                                    <div className="mt-8 pt-6 border-t border-white/5 flex flex-wrap items-center gap-4">
+                                                                        <button
+                                                                            onClick={() => handleDriveUpload(reg.id)}
+                                                                            disabled={uploadingDrive[reg.id]}
+                                                                            className="px-6 py-2.5 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 text-blue-400 hover:text-blue-300 font-bold rounded-xl text-sm transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                                                        >
+                                                                            <Cloud size={16} /> 
+                                                                            {uploadingDrive[reg.id] ? 'Syncing...' : 'Sync to Google Drive'}
+                                                                        </button>
+                                                                        
+                                                                        {driveResults[reg.id]?.folder_url && (
+                                                                            <a href={driveResults[reg.id].folder_url}
+                                                                                target="_blank" rel="noopener noreferrer"
+                                                                                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm text-text-muted hover:text-white font-medium transition-colors border border-white/10">
+                                                                                Google Drive Link <ExternalLink size={14} />
+                                                                            </a>
+                                                                        )}
+                                                                        
+                                                                        {driveResults[reg.id]?.error && (
+                                                                            <span className="text-sm font-medium text-red-400 bg-red-400/10 px-3 py-1 rounded-lg border border-red-400/20">
+                                                                                {driveResults[reg.id].error}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </React.Fragment>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 )}
             </div>
